@@ -1,0 +1,30 @@
+{
+  "hospital": "루원365한의원",
+  "map_text": "(지도삽입 - 루원365한의원 가정역점)",
+  "simui_number": "대한한의사협회 의료광고심의위원회 심의필 제260526-중-80574호",
+  "simui_source": {"id": "1qf8l_JswQhsUBN-EwG_wg_2oe8pZS0sD", "name": "사진1-통이미지.png", "content_end_y": 15550},
+  "simui_banners": [
+    {"id": "1c4PvmYEDprdVLzim2frM9Bb59_Gu2__G", "name": "11.jpg", "desc": "원장 소개 + 진료내용"},
+    {"id": "1qy9QpDHFu0QbZjGfFJR22Gp5135F4OyN", "name": "12.jpg", "desc": "오시는 길"},
+    {"id": "1MiSNT8p-UDhmC572nGu_P42BVXoCzJUy", "name": "13.jpg", "desc": "진료시간"}
+  ],
+  "simui_slides": [
+    {"id": "1auJoeWRN_r3OHGTpDpsBDRthpkAju2V0", "name": "슬라이드B_1.png"},
+    {"id": "19A4zhC6raf-KscbnoqiX_Q23lxjMkWOe", "name": "슬라이드B_2.png"},
+    {"id": "1c1L7JN4GfUZGa6uM3HeQVUtK7UU6jUNM", "name": "슬라이드B_3.png"},
+    {"id": "1YmCyPJW-xsDr-aQ1N48jJaY9SOHgcLrJ", "name": "슬라이드B_4.png"}
+  ],
+  "rules": {
+    "title_max": 25,
+    "chars_target": 1800,
+    "chars_tolerance": 100,
+    "keyword_body_count": 6,
+    "first_window": 100,
+    "last_window": 300,
+    "caution_max": 3,
+    "morpheme_max": 15
+  },
+  "banned": ["완치", "근원", "근본", "전문", "부작용없", "부작용 없", "재발 없", "재발없", "타기관", "후기", "치료경험담", "경험담", "만병통치", "독보적", "유일", "최고", "최초", "—", "·"],
+  "caution": ["병원", "의사", "시술", "치료", "의원", "무절개", "최소절개", "무통증", "임플란트", "질환", "질병", "의료", "예방", "내원", "의료기기", "수술", "성형", "의약품", "확실", "가장", "제일", "최신", "최고", "최상", "최소한", "안전한", "천연", "100%", "보장", "정확", "시술후기", "추천", "선정의료기관", "환자"],
+  "caution_exempt_prefix": {"의원": ["한"], "의사": ["한"]}
+}

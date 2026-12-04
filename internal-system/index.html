@@ -1,0 +1,743 @@
+<meta charset="utf-8">
+<title>루원365 환자관리</title>
+<style>
+@font-face{font-family:"Pretendard";src:url("fonts/PretendardVariable.woff2") format("woff2-variations"),url("fonts/PretendardVariable.woff2") format("woff2");font-weight:45 920;font-style:normal;font-display:swap}
+/* 레이아웃: 남색 좌측 내비 + 흰색 작업 영역. 글꼴은 Pretendard 단일 패밀리 */
+:root{
+  --bg:#F4F6FA; --surface:#FFFFFF; --sunk:#EEF1F7; --ink:#0F1B3D; --muted:#5A6684; --line:#E1E6EF;
+  --accent:#1E3A8A; --accent-ink:#FFFFFF; --accent-soft:#E8EEFB; --gold:#3B5BC4;
+  --nav-bg:#13235A; --nav-ink:#FFFFFF; --nav-muted:#A9B6DA; --nav-hover:rgba(255,255,255,.08); --nav-active:#FFFFFF; --nav-active-ink:#13235A; --nav-line:rgba(255,255,255,.14);
+  --ok:#1F7A4D; --ok-soft:#E3F3EA; --warn:#9A6212; --warn-soft:#FBF0DC; --crit:#C02626; --crit-soft:#FCE8E8;
+  --kakao:#FEE500; --kakao-ink:#191600; --bubble:#FFFFFF; --chat-bg:#BACEE0;
+  --f-display:"Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-body:"Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-mono:"Pretendard",-apple-system,"Apple SD Gothic Neo",system-ui,sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A1022; --surface:#111A33; --sunk:#18223F; --ink:#E9EEF8; --muted:#9AA8C9; --line:#243052;
+  --accent:#8FA9F2; --accent-ink:#0A1022; --accent-soft:#1A2850; --gold:#7D98EA;
+  --nav-bg:#0D1530; --nav-ink:#E9EEF8; --nav-muted:#8D9BC0; --nav-hover:rgba(255,255,255,.06); --nav-active:#8FA9F2; --nav-active-ink:#0A1022; --nav-line:rgba(255,255,255,.1);
+  --ok:#6CC08E; --ok-soft:#14301F; --warn:#E3AE5B; --warn-soft:#3A2B12; --crit:#F08B8B; --crit-soft:#3D1818;
+  --bubble:#1B2645; --chat-bg:#1F2B47; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0A1022; --surface:#111A33; --sunk:#18223F; --ink:#E9EEF8; --muted:#9AA8C9; --line:#243052;
+  --accent:#8FA9F2; --accent-ink:#0A1022; --accent-soft:#1A2850; --gold:#7D98EA;
+  --nav-bg:#0D1530; --nav-ink:#E9EEF8; --nav-muted:#8D9BC0; --nav-hover:rgba(255,255,255,.06); --nav-active:#8FA9F2; --nav-active-ink:#0A1022; --nav-line:rgba(255,255,255,.1);
+  --ok:#6CC08E; --ok-soft:#14301F; --warn:#E3AE5B; --warn-soft:#3A2B12; --crit:#F08B8B; --crit-soft:#3D1818;
+  --bubble:#1B2645; --chat-bg:#1F2B47; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.55;letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+.side{background:var(--nav-bg);color:var(--nav-ink);padding:20px 16px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh}
+.brand{display:flex;flex-direction:column;gap:2px}
+.brand b{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.brand span{font-size:12px;color:var(--nav-muted)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;color:var(--nav-muted);font-weight:500}
+.nav button:hover{background:var(--nav-hover);color:var(--nav-ink)}
+.nav button[aria-current="page"]{background:var(--nav-active);color:var(--nav-active-ink);font-weight:700}
+.nav .cnt{font-family:var(--f-mono);font-size:12px;background:var(--crit);color:#fff;border-radius:99px;padding:0 7px;min-width:20px;text-align:center}
+.nav .cnt.calm{background:var(--nav-hover);color:var(--nav-muted)}
+.nav button[aria-current="page"] .cnt.calm{background:var(--sunk);color:var(--muted)}
+.who{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:16px;border-top:1px solid var(--nav-line)}
+.who label{font-size:11px;letter-spacing:.06em;color:var(--nav-muted)}
+.who small{color:var(--nav-muted);font-size:12px}
+.who select{background:var(--nav-hover);border-color:var(--nav-line);color:var(--nav-ink)}
+.who select option{color:#0F1B3D;background:#FFFFFF}
+
+.main{padding:24px clamp(16px,3vw,36px) 48px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.2;text-wrap:balance}
+.top p{margin:4px 0 0;color:var(--muted)}
+.datebar{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px}
+.datebar button{all:unset;cursor:pointer;width:28px;height:28px;display:grid;place-items:center;border-radius:99px;color:var(--muted)}
+.datebar button:hover{background:var(--sunk);color:var(--ink)}
+.datebar span{font-weight:600;padding:0 6px;white-space:nowrap}
+.demo{font-size:12px;color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:8px 12px}
+
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn.sm{padding:4px 9px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+textarea{width:100%;resize:vertical;line-height:1.6}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.kpi small{color:var(--muted);font-size:12px}
+.kpi b{font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi.alert b{color:var(--crit)}
+.kpi em{font-style:normal;font-size:12px;color:var(--muted)}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.panel>header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.panel>header h2{font-size:15px;margin:0}
+.panel>header small{color:var(--muted)}
+.panel .body{padding:12px 16px}
+.empty{color:var(--muted);padding:20px 16px;text-align:center;font-size:13px}
+
+.list{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .bar{align-self:stretch;border-radius:2px;background:var(--line)}
+.row.over .bar{background:var(--crit)}
+.row.today .bar{background:var(--accent)}
+.row.done{opacity:.55}
+.row.blocked .bar{background:var(--warn)}
+.row .t{display:flex;flex-direction:column;min-width:0}
+.row .t b{font-weight:600}
+.row .t small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.row .act{display:flex;gap:6px;align-items:center}
+.link{all:unset;cursor:pointer;font-weight:600}
+.link:hover{text-decoration:underline}
+
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{color:var(--ok);background:var(--ok-soft)}
+.pill.warn{color:var(--warn);background:var(--warn-soft)}
+.pill.crit{color:var(--crit);background:var(--crit-soft)}
+.pill.none{color:var(--muted);background:var(--sunk)}
+.tag{font-size:11px;font-weight:600;letter-spacing:.02em;border-radius:5px;padding:1px 6px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.tag.p-diet{background:#F3E6D6;color:#7A4F22}
+.tag.p-first{background:#E2EDF8;color:#24507F}
+.tag.p-accident{background:#F6E1E1;color:#8A2B2B}
+.tag.p-pain{background:#E6F0E2;color:#3C6531}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tag.p-diet{background:#3A2A18;color:#E7C08F} :root:not([data-theme="light"]) .tag.p-first{background:#1A2A3B;color:#9CC3EC} :root:not([data-theme="light"]) .tag.p-accident{background:#3A1C1C;color:#F0A8A8} :root:not([data-theme="light"]) .tag.p-pain{background:#1F2F1B;color:#A9D49B}}
+:root[data-theme="dark"] .tag.p-diet{background:#3A2A18;color:#E7C08F}:root[data-theme="dark"] .tag.p-first{background:#1A2A3B;color:#9CC3EC}:root[data-theme="dark"] .tag.p-accident{background:#3A1C1C;color:#F0A8A8}:root[data-theme="dark"] .tag.p-pain{background:#1F2F1B;color:#A9D49B}
+
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover{background:var(--sunk)}
+.prog{display:flex;align-items:center;gap:8px;min-width:120px}
+.prog i{flex:1;height:6px;border-radius:3px;background:var(--sunk);position:relative;overflow:hidden}
+.prog i::after{content:"";position:absolute;inset:0;width:var(--w);background:var(--gold);border-radius:3px}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 12px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+
+/* 드로어 */
+.scrim{position:fixed;inset:0;background:rgba(20,12,8,.38);z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--bg);z-index:21;overflow-y:auto;border-left:1px solid var(--line);display:flex;flex-direction:column}
+.drawer>header{position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--line);padding:16px 20px;padding-top:calc(16px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;gap:12px;align-items:flex-start;z-index:1}
+.drawer>header h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.drawer .sec{padding:16px 20px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+.drawer .sec h3{margin:0;font-size:12px;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.kv{display:grid;grid-template-columns:88px minmax(0,1fr);gap:6px 12px;font-size:13px}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl li{display:grid;grid-template-columns:64px 14px minmax(0,1fr);gap:8px;font-size:13px;padding:5px 0;align-items:start}
+.tl .d{color:var(--muted);font-family:var(--f-mono);font-size:12px;padding-top:1px}
+.tl .dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--line);margin-top:4px;background:var(--surface)}
+.tl .done .dot{background:var(--ok);border-color:var(--ok)}
+.tl .over .dot{border-color:var(--crit);background:var(--crit)}
+.tl .today .dot{border-color:var(--accent)}
+.tl .blocked .dot{border-color:var(--warn)}
+.replyform{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+.msg{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;white-space:pre-wrap}
+.msg small{display:block;color:var(--muted);font-size:11px;margin-bottom:4px;white-space:normal}
+
+/* 모달 */
+.modal{position:fixed;inset:0;display:grid;place-items:center;z-index:30;padding:16px}
+.modal .box{background:var(--surface);border-radius:14px;border:1px solid var(--line);width:min(460px,100%);max-height:90vh;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.modal h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.form{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px 12px;align-items:center}
+.form label{font-size:13px;color:var(--muted)}
+.form .full{grid-column:1/-1}
+.form .inline{display:flex;gap:8px;align-items:center}
+.right{display:flex;justify-content:flex-end;gap:8px}
+
+/* 템플릿 */
+.tpl{display:grid;grid-template-columns:220px minmax(0,1fr) 300px;gap:16px;align-items:start}
+.tpl-list{display:flex;flex-direction:column;gap:2px;padding:8px}
+.tpl-list button{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;display:flex;flex-direction:column;gap:2px}
+.tpl-list button:hover{background:var(--sunk)}
+.tpl-list button[aria-current="true"]{background:var(--accent-soft)}
+.tpl-list small{color:var(--muted);font-size:12px}
+.vars{display:flex;flex-wrap:wrap;gap:6px}
+.vars button{font-family:var(--f-mono);font-size:12px;border:1px dashed var(--accent);color:var(--accent);background:transparent;border-radius:6px;padding:2px 8px}
+.phone{background:var(--chat-bg);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.phone .from{font-size:12px;font-weight:600;color:var(--ink)}
+.alim{background:var(--bubble);border-radius:10px;overflow:hidden;font-size:13px}
+.alim .hd{background:var(--kakao);color:var(--kakao-ink);font-weight:700;padding:8px 12px;font-size:12px}
+.alim .bd{padding:12px;white-space:pre-wrap;line-height:1.6}
+.alim .bd mark{background:var(--crit-soft);color:var(--crit);border-radius:3px}
+.meta{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:12px}
+.meta .bad{color:var(--crit);font-weight:600}
+
+.ifthen{font-family:var(--f-mono);font-size:12px;background:var(--sunk);border-radius:8px;padding:12px;white-space:pre-wrap;line-height:1.7;max-height:340px;overflow:auto;margin:0}
+.switch{position:relative;width:34px;height:20px;border-radius:99px;border:0;background:var(--line);padding:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.switch[aria-checked="true"]{background:var(--accent)}
+.switch[aria-checked="true"]::after{left:17px}
+.switch:disabled{opacity:.5;cursor:not-allowed}
+.lock{font-size:12px;color:var(--muted);background:var(--sunk);border-radius:8px;padding:8px 12px}
+
+.bars{display:flex;flex-direction:column;gap:10px}
+.hb{display:grid;grid-template-columns:96px minmax(0,1fr) 36px;gap:10px;align-items:center;font-size:13px}
+.hb i{height:12px;border-radius:0 4px 4px 0;background:var(--accent);display:block;width:var(--w);min-width:2px}
+.vb{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;align-items:end;height:140px;border-bottom:1px solid var(--line);position:relative;background:repeating-linear-gradient(to top,transparent 0 34px,var(--line) 34px 35px)}
+.vb div{background:var(--accent);border-radius:3px 3px 0 0;position:relative;height:var(--h);min-height:1px}
+.vb div.last{background:var(--gold)}
+.vb div span{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:11px;font-family:var(--f-mono);color:var(--muted)}
+.vbx{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;font-size:10px;color:var(--muted);text-align:center;font-family:var(--f-mono);margin-top:4px}
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--sunk)}
+.stack i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:var(--c)}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:13px;z-index:40;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+
+@media (max-width:1100px){.tpl{grid-template-columns:200px minmax(0,1fr)} .tpl .pv{grid-column:1/-1}}
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;padding:12px 16px;gap:10px}
+  .nav{flex-direction:row;overflow-x:auto;gap:4px}
+  .nav button{white-space:nowrap;gap:6px}
+  .who{margin-top:0;flex-direction:row;align-items:center;border-top:0;padding-top:0;flex-wrap:wrap}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid2,.tpl{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand"><b>루원365 환자관리</b><span>인천가정역점 · 내부 업무 시스템 초안</span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="who">
+      <label for="role">현재 사용자</label>
+      <select id="role">
+        <option value="desk">데스크 (김실장)</option>
+        <option value="doctor">주치의 (김 원장)</option>
+        <option value="admin">관리자 (최경준 대표원장)</option>
+      </select>
+      <small id="roleHint"></small>
+    </div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+<div id="layer"></div>
+
+<script>
+const KEY='luwon-crm-draft-v1';
+const TODAY0='2026-10-12';
+const CLINIC={name:'루원365한의원',phone:'1877-4975'};
+const ROLES={
+  desk:{label:'데스크',user:'데스크 김실장',hint:'발송 확인 · 환자 응답 처리 · 예약 등록'},
+  doctor:{label:'주치의',user:'김 원장',hint:'내 환자 피드백 · 진료 메모'},
+  admin:{label:'관리자',user:'최경준 대표원장',hint:'규칙·템플릿 수정 · 리포트 · 전체 열람'}
+};
+const DOCTORS=['최경준 원장','김 원장','이 원장','박 원장'];
+const PROGRAMS={
+  diet:{name:'다이어트 3개월',short:'다이어트',trigger:'프로그램 시작일',len:90},
+  first:{name:'초진 관리',short:'초진',trigger:'초진 치료 완료일',len:7},
+  accident:{name:'교통사고',short:'교통사고',trigger:'첫 내원일',len:30},
+  pain:{name:'통증·추나',short:'통증',trigger:'첫 치료일',len:14}
+};
+const REPLY={
+  ok:{label:'정상',cls:'ok',desc:'괜찮아요'},
+  caution:{label:'주의',cls:'warn',desc:'불편·부작용 호소'},
+  revisit:{label:'재방문 필요',cls:'crit',desc:'빨리 오고 싶어요'},
+  reschedule:{label:'예약 변경',cls:'warn',desc:'일정 바꾸고 싶어요'}
+};
+const VARS=['환자명','담당의','시작일','다음방문일','경과일','설문링크','병원명','전화'];
+
+/* ---------- 날짜 유틸 ---------- */
+const d2n=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
+const n2d=n=>new Date(n*864e5).toISOString().slice(0,10);
+const addDays=(s,k)=>n2d(d2n(s)+k);
+const diff=(a,b)=>d2n(a)-d2n(b);
+const WD='일월화수목금토';
+const fmt=s=>{const[y,m,d]=s.split('-').map(Number);return `${m}.${d}(${WD[new Date(Date.UTC(y,m-1,d)).getUTCDay()]})`};
+const nowTime=()=>{const t=new Date();return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=p=>p+Math.random().toString(36).slice(2,8);
+
+/* ---------- 예시 데이터 ---------- */
+function seed(){
+  const T=TODAY0;
+  const P=(id,name,program,ago,doctor,next,extra={})=>({id,name,phone:'010-****-'+String(1000+id.charCodeAt(1)*37%9000).slice(0,4),program,start:addDays(T,-ago),doctor,nextVisit:addDays(T,next),consent:true,replies:[],memo:'',...extra});
+  const patients=[
+    P('p1','김하늘','diet',14,'최경준 원장',3),
+    P('p2','박서연','diet',30,'김 원장',0,{memo:'2주차 이후 식욕 억제 잘 됨. 수면 질 체크 필요.'}),
+    P('p3','이도윤','diet',7,'이 원장',7),
+    P('p4','최유진','diet',58,'김 원장',2,{replies:[{date:addDays(T,-13),type:'ok',text:'-4.2kg, 컨디션 좋아요'}]}),
+    P('p5','정민재','diet',83,'최경준 원장',5,{replies:[{date:addDays(T,-23),type:'caution',text:'요즘 두근거림이 좀 있어요'}]}),
+    P('p6','한지우','first',0,'박 원장',2),
+    P('p7','오세훈','first',1,'김 원장',1),
+    P('p8','윤채원','first',3,'이 원장',1),
+    P('p9','장현우','first',3,'김 원장',4,{replies:[{date:addDays(T,-2),type:'revisit',text:'허리가 아직 많이 아파요. 내일 가도 되나요?'}]}),
+    P('p10','강수아','accident',7,'최경준 원장',0,{consent:false,memo:'수신 동의서 미작성 — 다음 내원 시 받기'}),
+    P('p11','임태양','pain',1,'박 원장',2),
+    P('p12','송예린','diet',46,'이 원장',1,{replies:[{date:addDays(T,-16),type:'reschedule',text:'다음 주 화요일로 바꿀 수 있을까요'}]})
+  ];
+  const R=(id,program,offset,unit,action,o)=>({id,program,offset,unit,action,cond:'always',active:true,template:null,assignee:null,title:'',...o});
+  const rules=[
+    R('r1','diet',0,'d','send',{template:'t_diet_start'}),
+    R('r2','diet',7,'d','task',{assignee:'desk',title:'다음 주 1차 점검일(D+14) 예약 확인'}),
+    R('r3','diet',14,'d','send',{template:'t_diet_call'}),
+    R('r4','diet',30,'d','send',{template:'t_diet_call'}),
+    R('r5','diet',30,'d','task',{assignee:'doctor',title:'1개월 중간 점검 — 상태 요약·피드백 작성'}),
+    R('r6','diet',45,'d','send',{template:'t_diet_call'}),
+    R('r7','diet',60,'d','send',{template:'t_diet_call'}),
+    R('r8','diet',60,'d','task',{assignee:'doctor',title:'2개월 점검 — 처방 조정 여부 기록'}),
+    R('r9','diet',83,'d','task',{assignee:'desk',title:'종료 7일 전 — 연장/종료 상담 예약'}),
+    R('r10','diet',90,'d','task',{assignee:'doctor',title:'프로그램 종료 진료 요약'}),
+    R('r11','first',2,'h','send',{template:'t_first_care'}),
+    R('r12','first',1,'d','send',{template:'t_first_fb'}),
+    R('r13','first',3,'d','send',{template:'t_first_fb',cond:'noReply'}),
+    R('r14','first',3,'d','task',{assignee:'desk',title:'무응답 환자 전화 확인',cond:'noReply'}),
+    R('r15','accident',0,'d','send',{template:'t_acc_guide'}),
+    R('r16','accident',7,'d','send',{template:'t_acc_call'}),
+    R('r17','pain',1,'d','send',{template:'t_pain_care'})
+  ];
+  const templates={
+    t_diet_start:{name:'다이어트 시작 안내',channel:'알림톡',review:'승인',body:'[{병원명}] {환자명}님, 다이어트 3개월 프로그램을 시작하셨습니다.\n\n담당: {담당의}\n시작일: {시작일}\n첫 점검일: {다음방문일}\n\n복용 중 불편한 점이 있으면 이 채널로 편하게 말씀해 주세요.\n문의 {전화}'},
+    t_diet_call:{name:'다이어트 해피콜',channel:'알림톡',review:'승인',body:'[{병원명}] {환자명}님, 다이어트 프로그램 {경과일}째입니다.\n요즘 식욕과 컨디션은 어떠신가요?\n\n아래 링크에서 1분 체크를 남겨주시면 {담당의}이 다음 진료 때 참고합니다.\n{설문링크}\n\n다음 방문: {다음방문일}'},
+    t_first_care:{name:'초진 주의사항',channel:'알림톡',review:'승인',body:'[{병원명}] {환자명}님, 오늘 치료 받으시느라 고생 많으셨습니다.\n\n■ 오늘 주의사항\n- 침 치료 부위는 2시간 정도 물이 닿지 않게 해주세요\n- 오늘은 과음과 무리한 운동을 피해주세요\n- 약침 부위 붓기·열감이 이틀 넘게 이어지면 연락 주세요\n\n다음 방문: {다음방문일}\n문의 {전화}'},
+    t_first_fb:{name:'초진 피드백 요청',channel:'알림톡',review:'심사중',body:'[{병원명}] {환자명}님, 치료 후 몸 상태는 어떠신가요?\n\n아래 링크에서 통증 정도를 남겨주시면 {담당의}이 확인합니다.\n{설문링크}'},
+    t_acc_guide:{name:'교통사고 치료 안내',channel:'알림톡',review:'승인',body:'[{병원명}] {환자명}님, 교통사고 치료 안내드립니다.\n\n자동차보험 접수번호를 데스크에 알려주시면 본인부담금 없이 치료받으실 수 있습니다.\n사고 후 초기 치료가 회복에 중요합니다.\n\n다음 방문: {다음방문일}\n문의 {전화}'},
+    t_acc_call:{name:'교통사고 1주 해피콜',channel:'SMS',review:'해당없음',body:'[{병원명}] {환자명}님 치료 1주차입니다. 불편한 곳 있으시면 {전화}로 연락주세요.'},
+    t_pain_care:{name:'추나 후 주의사항',channel:'알림톡',review:'미신청',body:'[{병원명}] {환자명}님, 추나 치료 후 하루 정도는 뻐근함이 있을 수 있습니다.\n\n- 오늘은 무거운 물건 들기를 피해주세요\n- 오래 앉아 계실 땐 1시간마다 일어나 주세요\n\n다음 방문: {다음방문일}'}
+  };
+  const st={today:T,role:'desk',view:'today',patients,rules,templates,done:{},tasks:[],log:[],filter:'all',q:'',tplSel:'t_diet_start'};
+  // 과거 예정분은 처리된 것으로 (송예린 D+45 해피콜 하나만 일부러 지연)
+  S=st;
+  const times=['09:42','10:05','10:30','11:12','14:20','15:03','16:48'];
+  let k=0;
+  for(const it of items()){
+    if(it.due<T && it.id!=='p12:r6' && !it.blocked){
+      const tm=times[k++%times.length];
+      st.done[it.id]={date:it.due,time:tm,by:it.kind==='send'?'자동 발송':(it.assignee==='doctor'?it.p.doctor:'데스크 김실장')};
+      if(diff(T,it.due)<=14) st.log.push({date:it.due,time:tm,who:st.done[it.id].by,type:it.kind==='send'?'발송':'업무 완료',pid:it.p.id,text:it.kind==='send'?render(it.r.template,it.p,it.due):it.title});
+    }
+  }
+  for(const p of patients) for(const r of p.replies) st.log.push({date:r.date,time:'18:30',who:p.name+' (환자)',type:'환자 응답',pid:p.id,text:REPLY[r.type].label+' — '+r.text});
+  // 응답에서 파생된 업무
+  st.tasks.push({id:'x1',pid:'p9',title:'재방문 요청 — 예약 잡고 회신',assignee:'desk',due:addDays(T,-2)});
+  st.done['x1']={date:addDays(T,-2),time:'18:52',by:'데스크 김실장'};
+  st.tasks.push({id:'x2',pid:'p5',title:'두근거림 호소 — 처방 확인 후 환자 연락',assignee:'doctor',due:addDays(T,-23)});
+  st.done['x2']={date:addDays(T,-22),time:'10:15',by:'최경준 원장'};
+  st.tasks.push({id:'x3',pid:'p10',title:'개인정보·알림 수신 동의서 받기',assignee:'desk',due:T});
+  return st;
+}
+
+/* ---------- 상태 ---------- */
+let S;
+function load(){try{const r=localStorage.getItem(KEY);if(r){S=JSON.parse(r);return}}catch(e){} S=seed();save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const me=()=>ROLES[S.role];
+const pById=id=>S.patients.find(p=>p.id===id);
+const canEditRules=()=>S.role==='admin';
+
+function vars(p,onDate){
+  const n=diff(onDate||S.today,p.start);
+  return {'환자명':p.name,'담당의':p.doctor,'시작일':fmt(p.start),'다음방문일':fmt(p.nextVisit),'경과일':n+'일','설문링크':'ru1.kr/f/'+p.id+'x7','병원명':CLINIC.name,'전화':CLINIC.phone};
+}
+function render(tid,p,onDate){const t=S.templates[tid];if(!t)return '(템플릿 없음)';const v=vars(p,onDate);return t.body.replace(/\{([^}]+)\}/g,(m,k)=>k in v?v[k]:m)}
+function timing(r){return r.unit==='h'?`+${r.offset}시간`:(r.offset===0?'당일':`D+${r.offset}`)}
+
+/* 규칙 × 환자 → 일정 */
+function items(){
+  const out=[];
+  for(const p of S.patients){
+    for(const r of S.rules){
+      if(!r.active||r.program!==p.program)continue;
+      const due=r.unit==='h'?p.start:addDays(p.start,r.offset);
+      if(r.cond==='noReply'&&p.replies.some(x=>x.date<=due))continue;
+      const id=p.id+':'+r.id;
+      out.push({id,p,r,due,kind:r.action,assignee:r.action==='send'?'auto':r.assignee,done:S.done[id],blocked:r.action==='send'&&!p.consent,
+        title:r.action==='send'?(S.templates[r.template]?.name||'메시지'):r.title,when:timing(r)});
+    }
+  }
+  for(const t of S.tasks){const p=pById(t.pid);if(!p)continue;out.push({id:t.id,p,r:null,due:t.due,kind:'task',assignee:t.assignee,done:S.done[t.id],title:t.title,when:'후속 업무',adhoc:true})}
+  return out.sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:a.p.name.localeCompare(b.p.name));
+}
+function visible(it){
+  if(S.role==='admin')return true;
+  if(S.role==='desk')return it.assignee==='desk'||it.assignee==='auto';
+  return it.assignee==='doctor'&&it.p.doctor===me().user;
+}
+function statusOf(p){const r=p.replies.filter(x=>x.date<=S.today).slice(-1)[0];return r?{...REPLY[r.type],type:r.type,date:r.date,text:r.text}:{label:'응답 없음',cls:'none',type:null}}
+
+/* ---------- 동작 ---------- */
+function log(type,pid,text,who){S.log.push({date:S.today,time:nowTime(),who:who||me().user,type,pid,text})}
+function sendItem(it){
+  if(it.blocked){toast(`${it.p.name}님은 수신 동의가 없어 발송할 수 없습니다`);return}
+  S.done[it.id]={date:S.today,time:nowTime(),by:'자동 발송'};
+  log('발송',it.p.id,render(it.r.template,it.p),'자동 발송 (확인: '+me().user+')');
+}
+function completeItem(it){S.done[it.id]={date:S.today,time:nowTime(),by:me().user};log('업무 완료',it.p.id,it.title)}
+function undoItem(id){delete S.done[id]}
+
+/* ---------- 내비 ---------- */
+const VIEWS=[['today','오늘'],['patients','환자'],['tasks','업무'],['rules','자동 규칙'],['templates','메시지 템플릿'],['log','활동 기록'],['report','리포트']];
+function renderNav(){
+  const all=items();
+  const pending=all.filter(it=>visible(it)&&!it.done&&it.due<=S.today&&!it.blocked).length;
+  document.getElementById('nav').innerHTML=VIEWS.map(([k,l])=>{
+    let c='';
+    if(k==='today'&&pending)c=`<span class="cnt">${pending}</span>`;
+    if(k==='patients')c=`<span class="cnt calm">${S.patients.length}</span>`;
+    return `<button data-view="${k}" ${S.view===k?'aria-current="page"':''}>${l}${c}</button>`;
+  }).join('');
+  document.getElementById('role').value=S.role;
+  document.getElementById('roleHint').textContent=me().hint;
+}
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b){S.view=b.dataset.view;save();draw()}});
+document.getElementById('role').addEventListener('change',e=>{S.role=e.target.value;save();draw();toast(me().user+'(으)로 전환했습니다')});
+
+function header(title,sub,extra=''){
+  return `<div class="top"><div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${extra}
+   <div class="datebar" title="날짜를 바꿔 규칙이 언제 무엇을 하는지 미리 볼 수 있습니다"><button data-day="-1" aria-label="전날">‹</button><span class="num">${S.today.replace(/-/g,'.')} ${WD[new Date(d2n(S.today)*864e5).getUTCDay()]}</span><button data-day="1" aria-label="다음날">›</button></div></div></div>`;
+}
+
+/* ---------- 행 ---------- */
+function rowItem(it,opts={}){
+  const st=it.done?'done':it.blocked?'blocked':it.due<S.today?'over':it.due===S.today?'today':'';
+  const late=it.due<S.today&&!it.done?`<span class="pill crit">${diff(S.today,it.due)}일 지연</span>`:'';
+  const who=it.kind==='send'?(S.templates[it.r.template]?.channel||'')+' 자동':(it.assignee==='doctor'?it.p.doctor:'데스크');
+  let act='';
+  if(it.done) act=`<small class="num" style="color:var(--muted)">${it.done.time} ✓</small>${opts.undo?`<button class="btn ghost sm" data-undo="${it.id}">취소</button>`:''}`;
+  else if(it.blocked) act=`<span class="pill warn">동의 없음</span>`;
+  else if(it.due>S.today) act=`<small style="color:var(--muted)">${fmt(it.due)}</small>`;
+  else if(it.kind==='send') act=`${late}<button class="btn sm" data-preview="${it.id}">미리보기</button><button class="btn pri sm" data-send="${it.id}">발송</button>`;
+  else act=`${late}<button class="btn pri sm" data-done="${it.id}" ${visible(it)?'':'disabled title="담당자만 처리할 수 있습니다"'}>완료</button>`;
+  return `<li class="row ${st}"><span class="bar"></span><div class="t"><b><button class="link" data-patient="${it.p.id}">${esc(it.p.name)}</button> <span class="tag p-${it.p.program}">${PROGRAMS[it.p.program].short}</span></b><small>${esc(it.when)} · ${esc(it.title)} · ${esc(who)}</small></div><div class="act">${act}</div></li>`;
+}
+
+/* ---------- 오늘 ---------- */
+function viewToday(){
+  const all=items(),T=S.today;
+  const sends=all.filter(it=>it.kind==='send'&&!it.done&&it.due<=T);
+  const sendsDone=all.filter(it=>it.kind==='send'&&it.done&&it.done.date===T);
+  const tasks=all.filter(it=>it.kind==='task'&&visible(it)&&!it.done&&it.due<=T);
+  const tasksDone=all.filter(it=>it.kind==='task'&&visible(it)&&it.done&&it.done.date===T);
+  const over=all.filter(it=>visible(it)&&!it.done&&!it.blocked&&it.due<T);
+  const watch=S.patients.filter(p=>['caution','revisit','reschedule'].includes(statusOf(p).type)&&!S.tasks.some(t=>t.pid===p.id&&!S.done[t.id]&&false));
+  const attention=S.patients.map(p=>({p,s:statusOf(p)})).filter(x=>x.s.type&&x.s.type!=='ok'&&diff(T,x.s.date)<=14&&(S.role!=='doctor'||x.p.doctor===me().user));
+  const up=all.filter(it=>visible(it)&&!it.done&&it.due>T&&diff(it.due,T)<=7);
+  const showSends=S.role!=='doctor';
+  const readySends=sends.filter(x=>!x.blocked);
+  return header('오늘 할 일',`${me().user} · ${me().hint}`,
+    showSends&&readySends.length?`<button class="btn pri" id="sendAll">오늘 자동 발송 ${readySends.length}건 실행</button>`:'')+
+  `<div class="demo">초안 시연용입니다. 환자 정보는 모두 예시이며, 「발송」을 눌러도 실제 카카오톡·문자는 나가지 않고 기록만 남습니다.</div>
+  <div class="kpis">
+    ${showSends?`<div class="kpi"><small>오늘 자동 발송</small><b>${readySends.length}<span style="font-size:14px;color:var(--muted)"> / 완료 ${sendsDone.length}</span></b><em>알림톡·SMS 템플릿 기준</em></div>`:''}
+    <div class="kpi"><small>${S.role==='doctor'?'내 피드백 업무':'내 업무'}</small><b>${tasks.length}</b><em>오늘 완료 ${tasksDone.length}건</em></div>
+    <div class="kpi ${over.length?'alert':''}"><small>지연</small><b>${over.length}</b><em>${over.length?'예정일이 지났는데 처리 안 됨':'밀린 일 없음'}</em></div>
+    <div class="kpi ${attention.length?'alert':''}"><small>응답 확인 필요 환자</small><b>${attention.length}</b><em>최근 14일 주의·재방문·예약변경</em></div>
+    ${!showSends?`<div class="kpi"><small>내 담당 환자</small><b>${S.patients.filter(p=>p.doctor===me().user).length}</b><em>진행 중 프로그램</em></div>`:''}
+  </div>
+  <div class="grid2">
+    ${showSends?`<section class="panel"><header><h2>자동 발송</h2><small>규칙이 오늘 보낼 메시지</small></header>
+      ${sends.length+sendsDone.length?`<ul class="list">${[...sends,...sendsDone].map(it=>rowItem(it,{undo:true})).join('')}</ul>`:`<div class="empty">오늘 보낼 메시지가 없습니다</div>`}</section>`:''}
+    <section class="panel"><header><h2>${S.role==='doctor'?'주치의 업무':'처리할 업무'}</h2><small>${S.role==='admin'?'전체 직원':'내 담당만'}</small></header>
+      ${tasks.length+tasksDone.length?`<ul class="list">${[...tasks,...tasksDone].map(it=>rowItem(it,{undo:true})).join('')}</ul>`:`<div class="empty">오늘 처리할 업무가 없습니다</div>`}</section>
+    <section class="panel"><header><h2>응답 확인이 필요한 환자</h2><small>환자가 남긴 최근 응답</small></header>
+      ${attention.length?`<ul class="list">${attention.map(({p,s})=>`<li class="row"><span class="bar" style="background:var(--${s.cls==='crit'?'crit':'warn'})"></span><div class="t"><b><button class="link" data-patient="${p.id}">${esc(p.name)}</button> <span class="tag p-${p.program}">${PROGRAMS[p.program].short}</span></b><small>${fmt(s.date)} · “${esc(s.text)}”</small></div><div class="act"><span class="pill ${s.cls}">${s.label}</span></div></li>`).join('')}</ul>`:`<div class="empty">확인이 필요한 응답이 없습니다</div>`}</section>
+    <section class="panel"><header><h2>다가오는 7일</h2><small>${up.length}건 예정</small></header>
+      ${up.length?`<ul class="list">${up.slice(0,10).map(it=>rowItem(it)).join('')}</ul>${up.length>10?`<div class="empty">외 ${up.length-10}건은 「업무」에서 볼 수 있습니다</div>`:''}`:`<div class="empty">예정된 일이 없습니다</div>`}</section>
+  </div>`;
+}
+
+/* ---------- 환자 ---------- */
+function viewPatients(){
+  const q=S.q.trim();
+  const list=S.patients.filter(p=>(S.filter==='all'||p.program===S.filter)&&(!q||p.name.includes(q))&&(S.role!=='doctor'||p.doctor===me().user));
+  const all=items();
+  return header('환자',S.role==='doctor'?'내 담당 환자만 표시합니다':'프로그램에 등록된 환자와 진행 상황',S.role!=='doctor'?`<button class="btn pri" id="addPatient">환자 등록</button>`:'')+
+  `<div class="toolbar"><div class="chips" id="pfilter">${[['all','전체'],...Object.entries(PROGRAMS).map(([k,v])=>[k,v.short])].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.filter===k}">${l}</button>`).join('')}</div>
+   <input id="q" type="search" placeholder="이름 검색" value="${esc(S.q)}" style="width:180px"></div>
+  <section class="panel"><div class="tbl-wrap"><table>
+   <thead><tr><th>환자</th><th>프로그램</th><th>경과</th><th>담당의</th><th>다음 방문</th><th>최근 응답</th><th>다음 자동 연락</th></tr></thead>
+   <tbody>${list.map(p=>{
+     const n=diff(S.today,p.start),L=PROGRAMS[p.program].len,s=statusOf(p);
+     const nx=all.find(it=>it.p.id===p.id&&!it.done&&it.due>=S.today);
+     return `<tr class="click" data-patient="${p.id}"><td><b>${esc(p.name)}</b><br><small class="num" style="color:var(--muted)">${p.phone}</small>${p.consent?'':' <span class="pill warn">수신 동의 없음</span>'}</td>
+     <td><span class="tag p-${p.program}">${PROGRAMS[p.program].name}</span></td>
+     <td><div class="prog"><span class="num">D+${n}</span><i style="--w:${Math.min(100,Math.max(0,n/L*100))}%"></i></div></td>
+     <td>${esc(p.doctor)}</td><td class="num">${fmt(p.nextVisit)}</td>
+     <td><span class="pill ${s.cls}">${s.label}</span></td>
+     <td>${nx?`<small>${fmt(nx.due)} · ${esc(nx.title)}</small>`:'<small style="color:var(--muted)">없음</small>'}</td></tr>`}).join('')||`<tr><td colspan="7" class="empty">조건에 맞는 환자가 없습니다</td></tr>`}</tbody></table></div></section>`;
+}
+
+/* ---------- 업무 ---------- */
+function viewTasks(){
+  const all=items().filter(it=>visible(it));
+  const open=all.filter(it=>!it.done&&diff(it.due,S.today)<=14);
+  const done=all.filter(it=>it.done).sort((a,b)=>(b.done.date+b.done.time).localeCompare(a.done.date+a.done.time)).slice(0,15);
+  return header('업무',S.role==='admin'?'전체 직원의 업무와 자동 발송':'내가 처리할 업무와 자동 발송')+
+  `<div class="grid2"><section class="panel"><header><h2>남은 일</h2><small>오늘 기준 ±14일</small></header>${open.length?`<ul class="list">${open.map(it=>rowItem(it)).join('')}</ul>`:'<div class="empty">남은 일이 없습니다</div>'}</section>
+  <section class="panel"><header><h2>최근 처리</h2><small>누가 언제 했는지 남습니다</small></header>${done.length?`<ul class="list">${done.map(it=>`<li class="row done"><span class="bar"></span><div class="t"><b>${esc(it.p.name)} <span class="tag p-${it.p.program}">${PROGRAMS[it.p.program].short}</span></b><small>${esc(it.title)}</small></div><div class="act"><small class="num" style="color:var(--muted)">${fmt(it.done.date)} ${it.done.time} · ${esc(it.done.by)}</small></div></li>`).join('')}</ul>`:'<div class="empty">아직 처리한 일이 없습니다</div>'}</section></div>`;
+}
+
+/* ---------- 규칙 ---------- */
+function ruleSentence(r){
+  const P=PROGRAMS[r.program];
+  const cond=r.cond==='noReply'?' 그때까지 환자 응답이 없으면':'';
+  const then=r.action==='send'?`「${S.templates[r.template]?.name}」 ${S.templates[r.template]?.channel} 발송`:`${r.assignee==='doctor'?'주치의':'데스크'}에게 업무 생성: "${r.title}"`;
+  return `IF [${P.name}] ${P.trigger} ${timing(r)}${cond}\n   THEN ${then}`;
+}
+function viewRules(){
+  const ed=canEditRules();
+  const groups=Object.entries(PROGRAMS).map(([k,P])=>{
+    const rs=S.rules.filter(r=>r.program===k).sort((a,b)=>(a.unit==='h'?a.offset/24:a.offset)-(b.unit==='h'?b.offset/24:b.offset));
+    return `<section class="panel"><header><h2>${P.name}</h2><small>기준: ${P.trigger} · 환자 ${S.patients.filter(p=>p.program===k).length}명</small></header>
+    <div class="tbl-wrap"><table><thead><tr><th>시점</th><th>조건</th><th>할 일</th><th>내용</th><th>사용</th><th></th></tr></thead><tbody>
+    ${rs.map(r=>`<tr><td class="num"><b>${timing(r)}</b></td><td>${r.cond==='noReply'?'<span class="pill warn">무응답일 때</span>':'<small style="color:var(--muted)">항상</small>'}</td>
+    <td>${r.action==='send'?`<span class="tag">${S.templates[r.template]?.channel} 발송</span>`:`<span class="tag">${r.assignee==='doctor'?'주치의':'데스크'} 업무</span>`}</td>
+    <td>${r.action==='send'?`<button class="link" data-gotpl="${r.template}">${esc(S.templates[r.template]?.name)}</button>`:esc(r.title)}</td>
+    <td><button class="switch" role="switch" aria-checked="${r.active}" aria-label="규칙 사용" data-toggle="${r.id}" ${ed?'':'disabled'}></button></td>
+    <td>${ed?`<button class="btn ghost sm" data-delrule="${r.id}">삭제</button>`:''}</td></tr>`).join('')||`<tr><td colspan="6" class="empty">규칙이 없습니다</td></tr>`}
+    </tbody></table></div></section>`}).join('');
+  return header('자동 규칙','「언제 → 어떤 조건이면 → 무엇을」 규칙이 환자마다 일정을 자동으로 만듭니다',ed?`<button class="btn pri" id="addRule">규칙 추가</button>`:'')+
+  (ed?'':`<div class="lock">규칙 수정은 관리자만 할 수 있습니다. 직원이 바뀌어도 규칙은 그대로 유지됩니다.</div>`)+groups+
+  `<section class="panel"><header><h2>If-Then 규칙표</h2><button class="btn sm" id="copyIfThen">복사</button></header><div class="body"><p style="margin:0 0 8px;color:var(--muted);font-size:13px">개발자 미팅에 그대로 붙여 쓸 수 있도록 현재 규칙을 문장으로 풀어 둔 표입니다.</p><pre class="ifthen" id="ifthen">${esc(S.rules.filter(r=>r.active).map(ruleSentence).join('\n\n'))}</pre></div></section>`;
+}
+
+/* ---------- 템플릿 ---------- */
+function bytes(s){let n=0;for(const ch of s)n+=ch.charCodeAt(0)>127?2:1;return n}
+function viewTemplates(){
+  const ed=canEditRules();
+  const id=S.templates[S.tplSel]?S.tplSel:Object.keys(S.templates)[0];
+  const t=S.templates[id];
+  const sample=S.patients[0];
+  const used=S.rules.filter(r=>r.template===id).map(r=>`${PROGRAMS[r.program].short} ${timing(r)}`);
+  return header('메시지 템플릿','모든 안내 문구는 템플릿과 변수로 관리합니다. 직원이 바뀌어도 같은 문장이 나갑니다',ed?`<button class="btn pri" id="addTpl">템플릿 추가</button>`:'')+
+  (ed?'':`<div class="lock">템플릿 수정은 관리자만 할 수 있습니다. 미리보기는 누구나 볼 수 있습니다.</div>`)+
+  `<div class="tpl">
+   <section class="panel"><div class="tpl-list">${Object.entries(S.templates).map(([k,v])=>`<button data-tpl="${k}" aria-current="${k===id}"><b>${esc(v.name)}</b><small>${v.channel} · 심사 ${v.review}</small></button>`).join('')}</div></section>
+   <section class="panel"><header><h2>${esc(t.name)}</h2><small>사용 중: ${used.join(', ')||'없음'}</small></header>
+    <div class="body" style="display:flex;flex-direction:column;gap:12px">
+     <div class="form">
+      <label for="tname">이름</label><input id="tname" value="${esc(t.name)}" ${ed?'':'disabled'}>
+      <label for="tch">채널</label><select id="tch" ${ed?'':'disabled'}>${['알림톡','SMS'].map(c=>`<option ${c===t.channel?'selected':''}>${c}</option>`).join('')}</select>
+      <label for="trev">카카오 심사</label><select id="trev" ${ed?'':'disabled'}>${['미신청','심사중','승인','반려','해당없음'].map(c=>`<option ${c===t.review?'selected':''}>${c}</option>`).join('')}</select>
+     </div>
+     <div class="vars">${VARS.map(v=>`<button data-var="${v}" ${ed?'':'disabled'}>{${v}}</button>`).join('')}</div>
+     <textarea id="tbody" rows="12" ${ed?'':'readonly'}>${esc(t.body)}</textarea>
+     <div class="meta" id="tmeta"></div>
+    </div></section>
+   <section class="pv"><div class="phone"><span class="from">${CLINIC.name} · 미리보기 (${esc(sample.name)} 예시)</span><div class="alim">${t.channel==='알림톡'?'<div class="hd">알림톡 도착</div>':''}<div class="bd" id="tprev"></div></div></div></section>
+  </div>`;
+}
+function updateTplPreview(){
+  const ta=document.getElementById('tbody');if(!ta)return;
+  const t=S.templates[S.tplSel];const v=vars(S.patients[0]);
+  const html=esc(ta.value).replace(/\{([^}]+)\}/g,(m,k)=>k in v?esc(v[k]):`<mark>${m}</mark>`);
+  document.getElementById('tprev').innerHTML=html;
+  const unknown=[...ta.value.matchAll(/\{([^}]+)\}/g)].map(m=>m[1]).filter(k=>!VARS.includes(k));
+  const rendered=render(S.tplSel,S.patients[0]);
+  const b=bytes(rendered);
+  document.getElementById('tmeta').innerHTML=(t.channel==='SMS'?`<span class="${b>90?'bad':''}">${b} byte ${b>90?'· 90byte 초과 → LMS로 발송':'· SMS'}</span>`:`<span class="${rendered.length>1000?'bad':''}">${rendered.length}자 / 알림톡 1,000자</span>`)+
+   (unknown.length?`<span class="bad">모르는 변수: ${unknown.map(u=>'{'+esc(u)+'}').join(' ')}</span>`:'<span>변수 확인 완료</span>')+
+   (t.channel==='알림톡'&&t.review!=='승인'?`<span class="bad">카카오 심사 ${t.review} — 승인 전에는 SMS로 대체 발송</span>`:'');
+}
+
+/* ---------- 기록 ---------- */
+function viewLog(){
+  const rows=[...S.log].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  return header('활동 기록','누가, 언제, 어떤 환자에게 무엇을 했는지 모두 남습니다 (접근 기록 6개월 이상 보관 예정)')+
+  `<section class="panel"><div class="tbl-wrap"><table><thead><tr><th>일시</th><th>처리자</th><th>종류</th><th>환자</th><th>내용</th></tr></thead><tbody>
+  ${rows.slice(0,80).map(l=>{const p=pById(l.pid);return `<tr><td class="num" style="white-space:nowrap">${fmt(l.date)} ${l.time}</td><td style="white-space:nowrap">${esc(l.who)}</td><td><span class="tag">${esc(l.type)}</span></td><td style="white-space:nowrap">${p?`<button class="link" data-patient="${p.id}">${esc(p.name)}</button>`:'-'}</td><td><small style="display:block;max-width:52ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.text.replace(/\n+/g,' '))}</small></td></tr>`}).join('')||'<tr><td colspan="5" class="empty">기록이 없습니다</td></tr>'}
+  </tbody></table></div></section>`;
+}
+
+/* ---------- 리포트 ---------- */
+function viewReport(){
+  if(S.role==='desk')return header('리포트','')+`<div class="lock">리포트는 관리자와 주치의만 볼 수 있습니다. 상단 「현재 사용자」에서 관리자로 바꿔 보세요.</div>`;
+  const T=S.today;
+  const days=[...Array(14)].map((_,i)=>addDays(T,i-13));
+  const sendsBy=days.map(d=>S.log.filter(l=>l.type==='발송'&&l.date===d).length);
+  const mx=Math.max(4,...sendsBy);
+  const week=d=>diff(T,d)<7&&diff(T,d)>=0;
+  const sent7=S.log.filter(l=>l.type==='발송'&&week(l.date)).length;
+  const reached=new Set(S.log.filter(l=>l.type==='발송'&&diff(T,l.date)<14).map(l=>l.pid));
+  const replied=[...reached].filter(id=>pById(id)?.replies.some(r=>diff(T,r.date)<14)).length;
+  const rate=reached.size?Math.round(replied/reached.size*100):0;
+  const all=items();
+  const overdue=all.filter(it=>!it.done&&!it.blocked&&it.due<T).length;
+  const progCount=Object.keys(PROGRAMS).map(k=>[k,S.patients.filter(p=>p.program===k).length]);
+  const pmx=Math.max(...progCount.map(x=>x[1]),1);
+  const stat={ok:0,warn:0,crit:0,none:0};S.patients.forEach(p=>stat[statusOf(p).cls]++);
+  const tot=S.patients.length;
+  const C={ok:'var(--ok)',warn:'var(--warn)',crit:'var(--crit)',none:'var(--line)'};
+  const L={ok:'정상',warn:'주의·예약변경',crit:'재방문 필요',none:'응답 없음'};
+  return header('리포트','최근 2주 운영 현황 (예시 데이터 기준)')+
+  `<div class="kpis">
+   <div class="kpi"><small>최근 7일 발송</small><b>${sent7}</b><em>자동 발송 기록 기준</em></div>
+   <div class="kpi"><small>응답률 (14일)</small><b>${rate}%</b><em>${replied}/${reached.size}명이 응답</em></div>
+   <div class="kpi ${overdue?'alert':''}"><small>지연 건수</small><b>${overdue}</b><em>예정일 경과 미처리</em></div>
+   <div class="kpi"><small>진행 중 환자</small><b>${tot}</b><em>4개 프로그램</em></div>
+  </div>
+  <div class="grid2">
+   <section class="panel"><header><h2>일별 자동 발송</h2><small>최근 14일 · 오늘은 금색</small></header><div class="body"><div class="vb" style="margin-top:20px">${sendsBy.map((n,i)=>`<div class="${i===13?'last':''}" style="--h:${n/mx*100}%">${n?`<span>${n}</span>`:''}</div>`).join('')}</div><div class="vbx">${days.map(d=>`<span>${+d.slice(8)}</span>`).join('')}</div></div></section>
+   <section class="panel"><header><h2>프로그램별 환자</h2></header><div class="body bars">${progCount.map(([k,n])=>`<div class="hb"><span>${PROGRAMS[k].short}</span><i style="--w:${n/pmx*100}%"></i><span class="num">${n}</span></div>`).join('')}</div></section>
+   <section class="panel" style="grid-column:1/-1"><header><h2>환자 최근 응답 상태</h2><small>${tot}명</small></header><div class="body"><div class="stack">${Object.keys(stat).map(k=>stat[k]?`<i style="width:${stat[k]/tot*100}%;background:${C[k]}" title="${L[k]} ${stat[k]}명"></i>`:'').join('')}</div><div class="legend">${Object.keys(stat).map(k=>`<span style="--c:${C[k]}">${L[k]} ${stat[k]}명</span>`).join('')}</div></div></section>
+  </div>
+  <div class="right"><button class="btn" id="csv">환자 목록 CSV 복사</button><button class="btn ghost" id="reset">예시 데이터로 초기화</button></div>`;
+}
+
+/* ---------- 환자 상세 드로어 ---------- */
+function openPatient(id){
+  const p=pById(id);if(!p)return;
+  const its=items().filter(it=>it.p.id===id);
+  const s=statusOf(p);
+  const msgs=S.log.filter(l=>l.pid===id).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).slice(0,6);
+  layer(`<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-label="${esc(p.name)} 상세">
+   <header><div><h2>${esc(p.name)}</h2><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><span class="tag p-${p.program}">${PROGRAMS[p.program].name}</span><span class="pill ${s.cls}">${s.label}</span>${p.consent?'':'<span class="pill warn">수신 동의 없음</span>'}</div></div><button class="btn ghost" data-close aria-label="닫기">닫기</button></header>
+   <div class="sec"><dl class="kv"><dt>연락처</dt><dd class="num">${p.phone}</dd><dt>담당의</dt><dd>${esc(p.doctor)}</dd><dt>${PROGRAMS[p.program].trigger}</dt><dd>${fmt(p.start)} <span class="num" style="color:var(--muted)">(D+${diff(S.today,p.start)})</span></dd><dt>다음 방문</dt><dd><input type="date" id="nv" value="${p.nextVisit}" ${S.role==='doctor'?'disabled':''}></dd></dl></div>
+   <div class="sec"><h3>자동 관리 일정</h3><ul class="tl">${its.map(it=>{const c=it.done?'done':it.blocked?'blocked':it.due<S.today?'over':it.due===S.today?'today':'';return `<li class="${c}"><span class="d">${fmt(it.due)}</span><span class="dot"></span><span><b>${esc(it.when)}</b> ${esc(it.title)} <small style="color:var(--muted)">${it.kind==='send'?'자동 발송':it.assignee==='doctor'?'주치의':'데스크'}${it.done?' · '+esc(it.done.by)+' 처리':it.blocked?' · 동의 없어 보류':it.due<S.today?' · 지연':''}</small></span></li>`}).join('')||'<li>활성화된 규칙이 없습니다</li>'}</ul></div>
+   <div class="sec"><h3>환자 응답 기록</h3>
+    ${p.replies.length?p.replies.slice().reverse().map(r=>`<div class="msg"><small>${fmt(r.date)} · <span class="pill ${REPLY[r.type].cls}">${REPLY[r.type].label}</span></small>${esc(r.text)}</div>`).join(''):'<small style="color:var(--muted)">아직 응답이 없습니다</small>'}
+    ${S.role!=='doctor'?`<form class="replyform" id="replyForm"><select id="rtype" aria-label="응답 분류">${Object.entries(REPLY).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}</select><input id="rtext" placeholder="카톡·전화로 받은 내용" required><button class="btn pri">기록</button></form><small style="color:var(--muted)">주의 → 주치의 업무, 재방문·예약변경 → 데스크 업무가 자동으로 생깁니다</small>`:''}
+   </div>
+   <div class="sec"><h3>진료 메모 ${S.role==='desk'?'(주치의만 수정)':''}</h3><textarea id="memo" rows="3" ${S.role==='desk'?'readonly':''} placeholder="상태 요약, 피드백">${esc(p.memo)}</textarea>${S.role!=='desk'?'<div class="right"><button class="btn sm" id="saveMemo">메모 저장</button></div>':''}</div>
+   <div class="sec"><h3>최근 기록</h3>${msgs.map(l=>`<div class="msg"><small>${fmt(l.date)} ${l.time} · ${esc(l.type)} · ${esc(l.who)}</small>${esc(l.text)}</div>`).join('')||'<small style="color:var(--muted)">기록 없음</small>'}</div>
+  </aside>`);
+  const f=document.getElementById('replyForm');
+  if(f)f.addEventListener('submit',e=>{e.preventDefault();
+    const type=document.getElementById('rtype').value,text=document.getElementById('rtext').value.trim();if(!text)return;
+    p.replies.push({date:S.today,type,text});
+    log('환자 응답',p.id,REPLY[type].label+' — '+text);
+    if(type==='caution')S.tasks.push({id:uid('x'),pid:p.id,title:'증상 호소 확인 — '+text.slice(0,24),assignee:'doctor',due:S.today});
+    if(type==='revisit')S.tasks.push({id:uid('x'),pid:p.id,title:'재방문 요청 — 예약 잡고 회신',assignee:'desk',due:S.today});
+    if(type==='reschedule')S.tasks.push({id:uid('x'),pid:p.id,title:'예약 변경 요청 — 일정 조율',assignee:'desk',due:S.today});
+    save();draw();openPatient(id);toast(type==='ok'?'응답을 기록했습니다':'응답을 기록하고 후속 업무를 만들었습니다');
+  });
+  const nv=document.getElementById('nv');
+  if(nv)nv.addEventListener('change',()=>{if(!nv.value)return;p.nextVisit=nv.value;log('예약 변경',p.id,'다음 방문 '+fmt(nv.value));save();draw();toast('다음 방문일을 저장했습니다')});
+  const sm=document.getElementById('saveMemo');
+  if(sm)sm.addEventListener('click',()=>{p.memo=document.getElementById('memo').value;log('진료 메모',p.id,p.memo);save();toast('메모를 저장했습니다')});
+}
+
+/* ---------- 모달 ---------- */
+function modalPatient(){
+  layer(`<div class="scrim" data-close></div><div class="modal"><form class="box" id="pf"><h2>환자 등록</h2>
+  <div class="form">
+   <label for="pn">이름</label><input id="pn" required>
+   <label for="pp">연락처</label><input id="pp" placeholder="010-0000-0000" required>
+   <label for="pg">프로그램</label><select id="pg">${Object.entries(PROGRAMS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select>
+   <label for="ps">기준일</label><input id="ps" type="date" value="${S.today}" required>
+   <label for="pd">담당의</label><select id="pd">${DOCTORS.map(d=>`<option>${d}</option>`).join('')}</select>
+   <label for="px">다음 방문</label><input id="px" type="date" value="${addDays(S.today,3)}" required>
+   <label class="full inline" style="color:var(--ink)"><input type="checkbox" id="pc" checked> 개인정보 수집·알림 수신 동의서 받음</label>
+  </div>
+  <small style="color:var(--muted)">등록하면 프로그램 규칙에 따라 자동 일정이 바로 만들어집니다.</small>
+  <div class="right"><button type="button" class="btn" data-close>취소</button><button class="btn pri">등록</button></div></form></div>`);
+  document.getElementById('pf').addEventListener('submit',e=>{e.preventDefault();
+    const ph=document.getElementById('pp').value.replace(/\D/g,'');
+    const p={id:uid('p'),name:document.getElementById('pn').value.trim(),phone:'010-****-'+(ph.slice(-4)||'0000'),program:document.getElementById('pg').value,start:document.getElementById('ps').value,doctor:document.getElementById('pd').value,nextVisit:document.getElementById('px').value,consent:document.getElementById('pc').checked,replies:[],memo:''};
+    S.patients.push(p);log('환자 등록',p.id,PROGRAMS[p.program].name+' 등록');save();closeLayer();draw();
+    const n=items().filter(it=>it.p.id===p.id).length;toast(`${p.name}님 등록 · 자동 일정 ${n}건 생성`);
+  });
+}
+function modalRule(){
+  layer(`<div class="scrim" data-close></div><div class="modal"><form class="box" id="rf"><h2>규칙 추가</h2>
+  <div class="form">
+   <label for="rp">프로그램</label><select id="rp">${Object.entries(PROGRAMS).map(([k,v])=>`<option value="${k}">${v.name} (기준: ${v.trigger})</option>`).join('')}</select>
+   <label for="ro">시점</label><div class="inline"><input id="ro" type="number" min="0" value="21" style="width:80px" required><select id="ru"><option value="d">일 후</option><option value="h">시간 후</option></select></div>
+   <label for="rc">조건</label><select id="rc"><option value="always">항상</option><option value="noReply">그때까지 환자 응답이 없을 때만</option></select>
+   <label for="ra">할 일</label><select id="ra"><option value="send">환자에게 메시지 발송</option><option value="task">직원 업무 만들기</option></select>
+   <label for="rt" id="rtl">템플릿</label><select id="rt">${Object.entries(S.templates).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('')}</select>
+   <label for="rs" hidden id="rsl">담당</label><select id="rs" hidden><option value="desk">데스크</option><option value="doctor">주치의</option></select>
+   <label for="rn" hidden id="rnl">업무명</label><input id="rn" hidden placeholder="예: 3주차 체중 확인 전화">
+  </div>
+  <pre class="ifthen" id="rprev"></pre>
+  <div class="right"><button type="button" class="btn" data-close>취소</button><button class="btn pri">추가</button></div></form></div>`);
+  const g=id=>document.getElementById(id);
+  const cur=()=>({id:uid('r'),program:g('rp').value,offset:Math.max(0,+g('ro').value||0),unit:g('ru').value,cond:g('rc').value,action:g('ra').value,template:g('ra').value==='send'?g('rt').value:null,assignee:g('ra').value==='task'?g('rs').value:null,title:g('rn').value.trim()||'(업무명)',active:true});
+  const upd=()=>{const t=g('ra').value==='task';['rs','rsl','rn','rnl'].forEach(i=>g(i).hidden=!t);['rt','rtl'].forEach(i=>g(i).hidden=t);g('rn').required=t;g('rprev').textContent=ruleSentence(cur())};
+  g('rf').addEventListener('input',upd);g('rf').addEventListener('change',upd);upd();
+  g('rf').addEventListener('submit',e=>{e.preventDefault();const r=cur();S.rules.push(r);log('규칙 추가',null,ruleSentence(r).replace(/\s+/g,' '));save();closeLayer();draw();toast('규칙을 추가했습니다 · 해당 환자 일정에 바로 반영됩니다')});
+}
+function modalPreview(it){
+  layer(`<div class="scrim" data-close></div><div class="modal"><div class="box"><h2>${esc(it.p.name)}님께 보낼 메시지</h2>
+  <div class="phone"><span class="from">${CLINIC.name}</span><div class="alim">${S.templates[it.r.template].channel==='알림톡'?'<div class="hd">알림톡 도착</div>':''}<div class="bd">${esc(render(it.r.template,it.p))}</div></div></div>
+  <div class="right"><button class="btn" data-close>닫기</button><button class="btn pri" data-send="${it.id}">발송</button></div></div></div>`);
+}
+
+/* ---------- 레이어·토스트 ---------- */
+function layer(html){document.getElementById('layer').innerHTML=html;const f=document.querySelector('#layer input:not([type=date]),#layer .btn.pri');if(f)f.focus()}
+function closeLayer(){document.getElementById('layer').innerHTML=''}
+let tt;function toast(m){let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,2600)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLayer()});
+
+/* ---------- 그리기 ---------- */
+function draw(){
+  renderNav();
+  const V={today:viewToday,patients:viewPatients,tasks:viewTasks,rules:viewRules,templates:viewTemplates,log:viewLog,report:viewReport};
+  document.getElementById('main').innerHTML=(V[S.view]||viewToday)();
+  if(S.view==='templates')updateTplPreview();
+}
+
+/* 이벤트 위임 */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-patient],[data-close]');if(!t)return;
+  const d=t.dataset;
+  if('close' in d){closeLayer();return}
+  if(d.day){S.today=addDays(S.today,+d.day);save();draw();return}
+  if(d.patient){openPatient(d.patient);return}
+  const find=id=>items().find(x=>x.id===id);
+  if(d.send){const it=find(d.send);if(it){sendItem(it);save();closeLayer();draw();toast(`${it.p.name}님께 「${it.title}」 발송 기록을 남겼습니다`)}return}
+  if(d.preview){const it=find(d.preview);if(it)modalPreview(it);return}
+  if(d.done){const it=find(d.done);if(it){completeItem(it);save();draw();toast('완료로 표시했습니다')}return}
+  if(d.undo){undoItem(d.undo);save();draw();toast('처리를 취소했습니다');return}
+  if(d.f){S.filter=d.f;save();draw();return}
+  if(d.toggle&&canEditRules()){const r=S.rules.find(x=>x.id===d.toggle);r.active=!r.active;log('규칙 '+(r.active?'켜기':'끄기'),null,ruleSentence(r).replace(/\s+/g,' '));save();draw();return}
+  if(d.delrule&&canEditRules()){const r=S.rules.find(x=>x.id===d.delrule);S.rules=S.rules.filter(x=>x.id!==d.delrule);log('규칙 삭제',null,ruleSentence(r).replace(/\s+/g,' '));save();draw();toast('규칙을 삭제했습니다');return}
+  if(d.tpl){S.tplSel=d.tpl;save();draw();return}
+  if(d.gotpl){S.tplSel=d.gotpl;S.view='templates';save();draw();return}
+  if(d.var){const ta=document.getElementById('tbody');const s=ta.selectionStart,en=ta.selectionEnd;ta.setRangeText('{'+d.var+'}',s,en,'end');ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}));return}
+  switch(t.id){
+    case 'sendAll':{const its=items().filter(it=>it.kind==='send'&&!it.done&&!it.blocked&&it.due<=S.today);its.forEach(sendItem);save();draw();toast(`${its.length}건 발송 기록을 남겼습니다 (시연)`);break}
+    case 'addPatient':modalPatient();break;
+    case 'addRule':modalRule();break;
+    case 'addTpl':{const id=uid('t_');S.templates[id]={name:'새 템플릿',channel:'알림톡',review:'미신청',body:'[{병원명}] {환자명}님, '};S.tplSel=id;save();draw();break}
+    case 'copyIfThen':copy(document.getElementById('ifthen').textContent,'규칙표를 복사했습니다');break;
+    case 'csv':copy(['이름,프로그램,기준일,담당의,다음방문,최근응답',...S.patients.map(p=>[p.name,PROGRAMS[p.program].name,p.start,p.doctor,p.nextVisit,statusOf(p).label].join(','))].join('\n'),'CSV를 복사했습니다. 엑셀에 붙여넣으세요');break;
+    case 'reset':if(t.dataset.armed){S=seed();save();draw();toast('예시 데이터로 되돌렸습니다')}else{t.dataset.armed='1';t.textContent='한 번 더 누르면 초기화';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='예시 데이터로 초기화'}},3000)}break;
+  }
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){S.q=e.target.value;save();const pos=e.target.selectionStart;draw();const q=document.getElementById('q');q.focus();q.setSelectionRange(pos,pos);return}
+  if(!canEditRules())return;
+  const t=S.templates[S.tplSel];
+  if(e.target.id==='tbody'){t.body=e.target.value;save();updateTplPreview()}
+  if(e.target.id==='tname'){t.name=e.target.value;save()}
+});
+document.addEventListener('change',e=>{
+  if(!canEditRules())return;const t=S.templates[S.tplSel];
+  if(e.target.id==='tch'){t.channel=e.target.value;save();draw()}
+  if(e.target.id==='trev'){t.review=e.target.value;save();draw()}
+  if(e.target.id==='tname'){draw()}
+});
+function copy(text,msg){
+  const done=()=>toast(msg);
+  try{navigator.clipboard.writeText(text).then(done,()=>fallback())}catch(e){fallback()}
+  function fallback(){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){toast('복사에 실패했습니다. 직접 선택해 복사해 주세요')}ta.remove()}
+}
+
+load();draw();
+</script>

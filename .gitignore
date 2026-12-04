@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.vercel/
+.env.local
+.env*.local
+settings.local.json
+__pycache__/
+.DS_Store
+blog/cache/drive/
+blog/cache/thumbs/
+weekly_report/auto/logs/

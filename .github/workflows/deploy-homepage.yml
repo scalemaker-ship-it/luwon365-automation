@@ -1,0 +1,48 @@
+# ru1.kr 자동 배포
+# main 에 homepage/ 변경이 푸시되면 Vercel 프로젝트 lu365 에 프로덕션 배포한다.
+# 필요한 비밀값: 저장소 Settings > Secrets and variables > Actions > VERCEL_TOKEN (대표가 Vercel 에서 만든 토큰)
+# 수동 실행: Actions 탭 > "ru1.kr 배포" > Run workflow
+name: ru1.kr 배포
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "homepage/**"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-homepage
+  cancel-in-progress: false
+
+env:
+  VERCEL_ORG_ID: team_iFfSCszYwN2r2238mX027DDr
+  VERCEL_PROJECT_ID: prj_l2dEBWetW7HwFFmA0famh7GRXjDV
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: homepage
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 토큰 확인
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "VERCEL_TOKEN 비밀값이 없습니다. 대표에게 등록을 요청하세요." >&2
+            exit 1
+          fi
+
+      # 빌드는 Vercel 이 서버 환경변수로 한다. 빌드가 실패하면 기존 사이트가 그대로 유지된다.
+      - name: Vercel 프로덕션 배포
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npx --yes vercel@latest deploy --prod --yes --token="$VERCEL_TOKEN"

@@ -52,3 +52,7 @@ dec14-diet-ramen-01~05(배경) <- 루원365사진_폰카/IMG_5939 / 촬영본_26
 dec16-accident-checklist-01~05(배경) <- 촬영본_26년10월/IMG_0488 IMG_0459 IMG_4425 IMG_0479 IMG_0499
 dec21-morning-routine-01~05(배경) <- 촬영본_26년10월/IMG_0453 IMG_0461 IMG_0462 IMG_0409 IMG_4408
 # 12월 정리본 동작 일러스트 dec*-a1~a3.jpg = codex-image gen.sh 생성(본문 설명 이미지)
+dec23-luwon-accident-00.jpg <- 블로그용사진/촬영본_26년10월/IMG_4430.HEIC
+dec23-luwon-accident-01.jpg <- 블로그용사진/촬영본_26년10월/IMG_4485.HEIC
+dec23-luwon-accident-02.jpg <- 블로그용사진/촬영본_26년10월/IMG_0441.HEIC
+dec23-luwon-accident-03.jpg <- 블로그용사진/촬영본_26년10월/IMG_4529.HEIC

@@ -38,3 +38,17 @@ nov30-luwon365-accident-01.jpg <- 블로그용사진/루원365사진_폰카/IMG_
 nov30-luwon365-accident-02.jpg <- 보정본/A9_03485.JPG
 nov30-luwon365-accident-03.jpg <- 블로그용사진/촬영본_26년10월/IMG_4423.HEIC
 nov30-luwon365-accident-04.jpg <- 블로그용사진/루원365사진_폰카/IMG_7303.HEIC
+dec09-round-shoulder-00.jpg <- 블로그용사진/촬영본_26년10월/IMG_0434.HEIC
+dec09-round-shoulder-06.jpg <- 블로그용사진/루원365사진_폰카/A9_03509.JPG
+dec14-diet-ramen-00.jpg <- 블로그용사진/루원365사진_폰카/A9_03494.JPG
+dec14-diet-ramen-06.jpg <- 블로그용사진/촬영본_26년10월/IMG_0401.HEIC
+dec16-accident-checklist-00.jpg <- 블로그용사진/촬영본_26년10월/IMG_0430.HEIC
+dec16-accident-checklist-06.jpg <- 블로그용사진/루원365사진_폰카/IMG_5860.HEIC
+dec21-morning-routine-00.jpg <- 블로그용사진/촬영본_26년10월/IMG_4484.HEIC
+dec21-morning-routine-06.jpg <- 블로그용사진/촬영본_26년10월/IMG_0452.HEIC
+# 12월 정리본 카드뉴스 배경(카드 01~05 순서, 어두운 막 위에 글자)
+dec09-round-shoulder-01~05(배경) <- 촬영본_26년10월/IMG_4524 / 루원365사진_폰카/A9_03510 IMG_7380 / 촬영본_26년10월/IMG_0404 IMG_4525 (치료실)
+dec14-diet-ramen-01~05(배경) <- 루원365사진_폰카/IMG_5939 / 촬영본_26년10월/IMG_0423 beauty_1791776689301 IMG_0400(안마의자) IMG_0407
+dec16-accident-checklist-01~05(배경) <- 촬영본_26년10월/IMG_0488 IMG_0459 IMG_4425 IMG_0479 IMG_0499
+dec21-morning-routine-01~05(배경) <- 촬영본_26년10월/IMG_0453 IMG_0461 IMG_0462 IMG_0409 IMG_4408
+# 12월 정리본 동작 일러스트 dec*-a1~a3.jpg = codex-image gen.sh 생성(본문 설명 이미지)

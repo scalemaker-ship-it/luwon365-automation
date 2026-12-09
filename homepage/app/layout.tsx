@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import QuickMenu from "@/components/QuickMenu";
 import { siteConfig } from "@/config/site";
+import { Analytics } from "@vercel/analytics/next";
 
 const { seo } = siteConfig;
 
@@ -104,6 +105,7 @@ export default function RootLayout({
         <main className="flex-1">{children}</main>
         <Footer />
         <QuickMenu />
+        <Analytics />
       </body>
     </html>
   );

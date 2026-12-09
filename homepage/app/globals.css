@@ -271,6 +271,16 @@
   border-radius: 2px;
   color: inherit;
 }
+/* 정리본 표 (노션형) */
+.prose-column table {
+  width: 100%; border-collapse: collapse; margin: 1.25rem 0 1.75rem;
+  font-size: .94em; display: block; overflow-x: auto;
+}
+.prose-column th, .prose-column td {
+  border: 1px solid rgba(42,28,20,.12); padding: .6rem .8rem;
+  text-align: left; color: #705C4F; vertical-align: top; min-width: 4.5em;
+}
+.prose-column th { background: #F0E8DE; color: #2A1C14; font-weight: 600; }
 .prose-column hr {
   border: none; border-top: 1px solid rgba(42,28,20,.1);
   margin: 2rem 0;

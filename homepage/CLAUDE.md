@@ -16,3 +16,9 @@
 - 빙 웹마스터: 미등록. 등록 후 `config/site.ts` bingVerification 에 값을 넣는다.
 - IndexNow: 키 파일 `public/112438629c4b455189097dc3a5194dd7.txt`. 배포 후 또는 예약 칼럼이 공개된 뒤 `node scripts/indexnow.mjs` (인자 없으면 sitemap 전체, URL 을 주면 그 URL만) 를 돌려 네이버, 빙에 갱신을 알린다.
 - 사이트 문구, 메타 제목에 `—`, `·` 를 쓰지 않는다. 제목 템플릿은 `%s | 루원365한의원` (키워드 반복은 네이버 어뷰징 경고 대상).
+
+## 조회수 (2026-12-07)
+
+- 버셀 웹 애널리틱스 연결: `app/layout.tsx` 의 `<Analytics />`, 프로젝트 설정 켬(`vercel project web-analytics enable lu365`). 12/7 이전 데이터는 없다.
+- 칼럼별 조회수: `node scripts/views.mjs 30d` (조회수, 고유 방문자, 주소). 대시보드 https://vercel.com/scalemaker123-3965s-projects/lu365/analytics
+- 거래처 시트 "루원365한의원 블로그 발행" 12월 탭 O열에 홈페이지 조회수를 적는다.

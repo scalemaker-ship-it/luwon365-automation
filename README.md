@@ -4,6 +4,8 @@
 
 인수인계서: https://app.notion.com/p/42c829543f14815eb71fc022d4bd007b
 
+**홈페이지 칼럼을 쓰는 분은 [docs/칼럼_작성_가이드.md](docs/칼럼_작성_가이드.md) 부터 읽는다.**
+
 ## 받는 방법
 
 ```
@@ -17,7 +19,7 @@ git clone https://github.com/scalemaker-ship-it/luwon365-automation.git
 | 폴더 | 내용 | 설명서 |
 |---|---|---|
 | `blog/` | 블로그 원고 자동화. 원고 JSON 을 검사하고 납품 폴더와 zip 을 만든다 | `blog/prd.md` |
-| `homepage/` | ru1.kr 홈페이지 소스 (Next.js). 칼럼은 `content/columns/`, 이미지는 `public/uploads/` | `homepage/CLAUDE.md` |
+| `homepage/` | ru1.kr 홈페이지 소스 (Next.js). 칼럼은 `content/columns/`, 이미지는 `public/uploads/` | `docs/칼럼_작성_가이드.md`, `homepage/CLAUDE.md` |
 | `keywords/` | 월별 확정 키워드 목록 | 파일 안 「선정 기준」 |
 | `weekly_report/` | 주간보고 메시지 6주치, 리포트 이미지 양식(`out/`), 자동 작성 프롬프트(`auto/PROMPT.md`) | `auto/PROMPT.md` |
 | `원장소개_사이니지/` | 원장 소개 사이니지 이미지와 제작 스크립트 | `build.py` |
@@ -56,7 +58,7 @@ git clone https://github.com/scalemaker-ship-it/luwon365-automation.git
 
 ## 알아둘 것
 
-- 이 레포는 2026-12-05 시점 작업 PC 폴더의 사본이다. 그 뒤 작업 PC 에서 바뀐 내용은 자동으로 올라오지 않는다.
+- `homepage/` 는 2026-12-09 에 작업 PC 최신본(12월 정리본 칼럼 4편, 조회수 스크립트 포함)으로 맞췄다. 나머지 폴더는 2026-12-05 시점 작업 PC 폴더의 사본이다. 그 뒤 작업 PC 에서 바뀐 내용은 자동으로 올라오지 않는다.
 - `homepage/` 는 원래 별도 레포 `thestudy9193-oss/lu365` 로 관리했지만 11월 칼럼 11편은 그쪽에 커밋되지 않았다. 최신 상태는 이 레포의 `homepage/` 다.
 - ru1.kr 은 git push 로 배포되지 않는다. `vercel deploy --prod` 로만 반영된다.
 - `weekly_report/auto/run.sh` 는 맥(launchd) 기준 스크립트이고 안의 경로가 옛 작업 PC 경로다. 윈도우에서는 그대로 돌지 않는다. `PROMPT.md` 내용을 Claude Code 에 직접 주면 같은 작업이 된다.

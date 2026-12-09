@@ -291,13 +291,25 @@ export async function reindexColumns(): Promise<{ count: number }> {
 
 /** 목록용 메타 — blob 모드에서는 index.json 하나만 읽는다 (본문 fetch 없음) */
 async function readAllMeta(): Promise<ColumnMeta[]> {
+  const fromDisk = readDiskMeta();
   if (useBlob() && !useGithub()) {
     const entries = await readIndexOrHeal();
-    if (entries) return entries.map((e) => toMeta(e.slug, e.data));
+    if (entries) {
+      // Blob(관리자 화면에서 쓴 글) + content/columns(레포에 커밋한 글)를 합친다.
+      // 2026-12: Blob 색인만 읽어 레포 칼럼 28편(2026-09-21~)이 사이트에 안 뜨던 문제 수정.
+      // 같은 slug 가 양쪽에 있으면 Blob 쪽이 최신 편집본이므로 Blob 을 쓴다.
+      const blobMeta = entries.map((e) => toMeta(e.slug, e.data));
+      const seen = new Set(blobMeta.map((m) => m.slug));
+      return [...blobMeta, ...fromDisk.filter((m) => !seen.has(m.slug))];
+    }
     // 스토어 정지·색인 손상 등 — 레포에 커밋된 사본이라도 보여 준다.
     // (2026-09 에 Blob 스토어가 한도 초과로 정지되면서 칼럼이 통째로 사라진 적이 있다)
     console.error("[columns] Blob 색인을 읽지 못해 content/columns 사본으로 대체합니다.");
   }
+  return fromDisk;
+}
+
+function readDiskMeta(): ColumnMeta[] {
   if (!fs.existsSync(columnsDirectory)) return [];
   return fs
     .readdirSync(columnsDirectory)
